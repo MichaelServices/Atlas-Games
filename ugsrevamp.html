@@ -2328,6 +2328,17 @@ const files = [
         const withExtension = name =>
             name.lastIndexOf('.') > 0 ? name : name + '.html';
 
+        // Entries that are not games, only listing artefacts.
+        const IGNORED = ['filenames.txt'];
+
+        // Most files are stored with a "cl" prefix on the CDN even when the
+        // listing omits it, so unprefixed names get a prefixed fallback.
+        const candidates = file =>
+            /^cl/i.test(file) ? [file] : [file, 'cl' + file];
+
+        const cdnUrl = name =>
+            CDN_BASE + encodeURIComponent(withExtension(name)) + '?t=' + Date.now();
+
         let toastTimer;
         function toast(message) {
             const el = document.getElementById('toast');
@@ -2353,8 +2364,11 @@ const files = [
             win.document.write('<title>Loading ' + label + '...</title>');
 
             try {
-                const url = CDN_BASE + encodeURIComponent(withExtension(file)) + '?t=' + Date.now();
-                const response = await fetch(url);
+                let response;
+                for (const candidate of candidates(file)) {
+                    response = await fetch(cdnUrl(candidate));
+                    if (response.ok) break;
+                }
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 const html = await response.text();
                 win.document.open();
@@ -2370,7 +2384,15 @@ const files = [
         }
 
         function groupFiles(list) {
-            const unique = [...new Set(list.map(f => f.trim()).filter(Boolean))];
+            const names = list.map(f => f.trim())
+                .filter(f => f && !IGNORED.includes(f.toLowerCase()));
+            const seen = new Set(names.map(f => f.toLowerCase()));
+
+            // Drop unprefixed duplicates of an existing "cl" entry.
+            const unique = [...new Set(names)].filter(
+                file => /^cl/i.test(file) || !seen.has('cl' + file.toLowerCase())
+            );
+
             const groups = Object.fromEntries(SECTIONS.map(key => [key, []]));
 
             unique.forEach(file => groups[sectionKey(file)].push(file));
