@@ -1,197 +1,374 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>UGS Files</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Atlas Games &middot; UGS Files</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #2e3244 0%, #36224b 100%);
-            min-height: 100vh;
-            margin: 0;
-            padding: 0;
-            display: flex;
+        :root {
+            --bg: #0e1020;
+            --bg-2: #171334;
+            --surface: rgba(255, 255, 255, 0.06);
+            --surface-hover: rgba(255, 255, 255, 0.12);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #eef1ff;
+            --text-dim: rgba(238, 241, 255, 0.6);
+            --accent: #6d8cff;
+            --accent-2: #b07cff;
+            --danger: #ff6b81;
+            --radius: 14px;
+            --sidebar-w: 76px;
         }
 
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(1000px 600px at 15% -10%, rgba(109, 140, 255, 0.28), transparent 60%),
+                radial-gradient(900px 600px at 95% 10%, rgba(176, 124, 255, 0.22), transparent 60%),
+                linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 100%);
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* ---------- Sidebar ---------- */
         .sidebar {
             position: fixed;
             left: 0;
             top: 0;
-            width: 80px;
+            width: var(--sidebar-w);
             height: 100vh;
-            background: rgba(0, 0, 0, 0.3);
-            backdrop-filter: blur(10px);
-            padding: 20px 10px;
+            background: rgba(10, 12, 26, 0.6);
+            backdrop-filter: blur(14px);
+            border-right: 1px solid var(--border);
+            padding: 14px 10px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
             overflow-y: auto;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+            scrollbar-width: thin;
             z-index: 1000;
         }
 
-        .sidebar::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .sidebar::-webkit-scrollbar-track {
-            background: rgba(255,255,255,0.1);
-        }
-
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
         .sidebar::-webkit-scrollbar-thumb {
-            background: rgba(255,255,255,0.3);
+            background: rgba(255, 255, 255, 0.18);
             border-radius: 3px;
         }
 
         .sidebar-btn {
-            background: rgb(89, 134, 218);
-            border: none;
-            padding: 12px;
-            font-size: 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 10px 0;
+            font: inherit;
+            font-size: 15px;
             font-weight: 700;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: all 0.2s ease;
-            color: white;
-            text-align: center;
-            min-height: 45px;
+            transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
+            color: var(--text);
         }
 
-        .sidebar-btn:hover {
-            background: #79aadb;
-            transform: scale(1.05);
+        .sidebar-btn:hover:not(:disabled) {
+            background: var(--surface-hover);
+            transform: translateX(2px);
         }
 
-        .sidebar-btn.empty {
-            opacity: 0.4;
+        .sidebar-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .sidebar-btn:disabled {
+            opacity: 0.25;
             cursor: default;
         }
 
-        .sidebar-btn.empty:hover {
-            transform: none;
-            background: rgb(89, 134, 218);
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
 
+        /* ---------- Layout ---------- */
         .main-content {
-            margin-left: 100px;
-            flex: 1;
-            padding: 20px;
+            margin-left: var(--sidebar-w);
+            padding: 32px 24px 80px;
         }
 
-        h1 {
-            color: white;
-            text-align: center;
-            margin-bottom: 30px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
         }
 
-        .letter-section {
-            margin-bottom: 40px;
-            padding: 0 20px;
-            max-width: 900px;
-            margin-left: auto;
-            margin-right: auto;
-            min-height: 100px;
+        .hero { text-align: center; margin-bottom: 26px; }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: clamp(30px, 5vw, 46px);
+            letter-spacing: -0.5px;
+            background: linear-gradient(120deg, #fff, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
-        .letter-section.empty {
-            opacity: 0.5;
+        .hero p {
+            margin: 4px 0;
+            color: var(--text-dim);
+            font-size: 15px;
         }
+
+        /* ---------- Toolbar ---------- */
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 14px 0;
+            margin-bottom: 18px;
+            background: linear-gradient(var(--bg) 65%, transparent);
+        }
+
+        .search-wrap { position: relative; flex: 1 1 260px; }
+
+        .search-wrap::before {
+            content: "\1F50D";
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.55;
+            font-size: 14px;
+        }
+
+        #search {
+            width: 100%;
+            padding: 13px 40px 13px 40px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font: inherit;
+            font-size: 15px;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        #search::placeholder { color: var(--text-dim); }
+        #search:focus { border-color: var(--accent); background: var(--surface-hover); }
+
+        .clear-search {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 20px;
+            line-height: 1;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .clear-search:hover { color: var(--text); background: var(--surface-hover); }
+        .clear-search[hidden] { display: none; }
+
+        .count-pill {
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* ---------- Sections ---------- */
+        .letter-section { margin-bottom: 34px; scroll-margin-top: 84px; }
+        .letter-section[hidden] { display: none; }
 
         .letter-header {
-            color: white;
-            font-size: 32px;
-            font-weight: bold;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid rgba(255,255,255,0.3);
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .letter-header .count {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-dim);
         }
 
         .buttons-container {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
             gap: 10px;
-            align-items: center;
+        }
+
+        .game-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font: inherit;
+            font-size: 15px;
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .game-btn:hover {
+            background: var(--surface-hover);
+            border-color: rgba(109, 140, 255, 0.55);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .game-btn:active { transform: translateY(0); }
+        .game-btn[hidden] { display: none; }
+
+        .game-btn.loading {
+            color: var(--text-dim);
+            cursor: progress;
         }
 
         .empty-message {
-            color: rgba(255,255,255,0.6);
+            grid-column: 1 / -1;
+            color: var(--text-dim);
             font-style: italic;
+            padding: 8px 0;
+        }
+
+        #no-results {
             text-align: center;
-            padding: 20px;
+            color: var(--text-dim);
+            padding: 60px 20px;
+            font-size: 17px;
         }
 
-        input[type="button"] {
-            background: rgb(89, 134, 218);
-            border: none;
-            padding: 15px 30px;
-            font-size: 16px;
-            font-weight: 500;
-            border-radius: 8px;
+        #no-results[hidden] { display: none; }
+
+        /* ---------- Toast ---------- */
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 26px;
+            transform: translate(-50%, 20px);
+            background: rgba(20, 22, 40, 0.95);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--danger);
+            color: var(--text);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            max-width: min(520px, 90vw);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 1200;
+        }
+
+        #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* ---------- Back to top ---------- */
+        #to-top {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-size: 20px;
             cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            width: 100%;
-            max-width: 600px;
-            color: white;
-            text-align: left;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 1100;
         }
 
-        input[type="button"]:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
-            background: #79aadb;
-        }
-
-        input[type="button"]:active {
-            transform: translateY(0);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+        #to-top.show { opacity: 1; pointer-events: auto; }
 
         @media (max-width: 768px) {
-            .sidebar {
-                width: 60px;
-                padding: 15px 5px;
-            }
-            .sidebar-btn {
-                padding: 8px;
-                font-size: 16px;
-            }
-            .main-content {
-                margin-left: 70px;
-            }
+            :root { --sidebar-w: 52px; }
+            .sidebar { padding: 10px 6px; }
+            .sidebar-btn { font-size: 13px; padding: 8px 0; }
+            .main-content { padding: 20px 14px 70px; }
+            .buttons-container { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            * { transition: none !important; }
         }
     </style>
 </head>
 <body>
-    <!-- Sidebar Navigation -->
-    <div class="sidebar" id="sidebar">
-    </div>
+    <nav class="sidebar" id="sidebar" aria-label="Jump to letter"></nav>
 
-    <!-- Main Content -->
-    <div class="main-content">
-        <h1>UGS Files</h1>
-    <h2 style="color: white; text-align: center; margin-bottom: 30px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-weight: normal; font-size: 18px;">
-    Files from 
-    <a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/" 
-        target="_blank" 
-        style="display: inline; color: #79aadb; text-decoration: none; font-size: 18px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">
-        Ultimate Game Stash Google Doc
-    </a>
-    </h2>
-    <h2 style="color: white; text-align: center; margin-bottom: 30px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-weight: normal; font-size: 18px;">
-    Discord Server:
-    <a href="https://discord.gg/rmVsAqkpkA" 
-        target="_blank" 
-        style="display: inline; color: #79aadb; text-decoration: none; font-size: 18px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">
-        https://discord.gg/rmVsAqkpkA
-    </a>
-    </h2>
+    <main class="main-content">
+        <div class="page">
+            <header class="hero">
+                <h1>Atlas Games</h1>
+                <p>
+                    Files from
+                    <a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/" target="_blank" rel="noopener">Ultimate Game Stash Google Doc</a>
+                </p>
+                <p>
+                    Discord:
+                    <a href="https://discord.gg/rmVsAqkpkA" target="_blank" rel="noopener">discord.gg/rmVsAqkpkA</a>
+                </p>
+            </header>
 
-        
-        <div id="sections-container">
+            <div class="toolbar">
+                <div class="search-wrap">
+                    <input id="search" type="search" placeholder="Search games..." autocomplete="off" aria-label="Search games">
+                    <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" hidden>&times;</button>
+                </div>
+                <div class="count-pill" id="count-pill" aria-live="polite"></div>
+            </div>
+
+            <div id="sections-container"></div>
+            <p id="no-results" hidden>No games match your search.</p>
         </div>
-    </div>
+    </main>
+
+    <button id="to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
 const files = [
@@ -2133,112 +2310,246 @@ const files = [
 'wilywars'
 ];
 
-        function generateAllSections() {
-            const allChars = ['0','1','2','3','4','5','6','7','8','9',
-                            'A','B','C','D','E','F','G','H','I','J','K','L','M',
-                            'N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
-            
-            const filesByChar = {};
-            allChars.forEach(char => {
-                filesByChar[char] = [];
-            });
+        const CDN_BASE = 'https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/';
+        const SECTIONS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 
-            files.forEach(file => {
-                const lower = file.toLowerCase();
-                if (lower.startsWith('cl')) {
-                    const afterCl = lower.substring(2);
-                    if (afterCl.length > 0) {
-                        const firstChar = afterCl[0].toUpperCase();
-                        if (filesByChar[firstChar]) {
-                            filesByChar[firstChar].push(file);
-                        }
-                    }
-                }
-            });
+        const stripPrefix = name => (/^cl/i.test(name) ? name.slice(2) : name).trim();
 
+        const displayName = name => {
+            const base = stripPrefix(name) || name;
+            return base.charAt(0).toUpperCase() + base.slice(1);
+        };
+
+        const sectionKey = name => {
+            const first = displayName(name).charAt(0).toUpperCase();
+            return /[A-Z]/.test(first) ? first : '#';
+        };
+
+        const withExtension = name =>
+            name.lastIndexOf('.') > 0 ? name : name + '.html';
+
+        let toastTimer;
+        function toast(message) {
+            const el = document.getElementById('toast');
+            el.textContent = message;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 5000);
+        }
+
+        async function openGame(file, btn) {
+            const label = btn.textContent;
+            btn.classList.add('loading');
+            btn.textContent = 'Loading ' + label + '...';
+
+            // Open the tab synchronously-ish so it is not treated as a popup.
+            const win = window.open('about:blank', '_blank');
+            if (!win) {
+                toast('Your browser blocked the new tab. Allow pop-ups for this page and try again.');
+                btn.classList.remove('loading');
+                btn.textContent = label;
+                return;
+            }
+            win.document.write('<title>Loading ' + label + '...</title>');
+
+            try {
+                const url = CDN_BASE + encodeURIComponent(withExtension(file)) + '?t=' + Date.now();
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const html = await response.text();
+                win.document.open();
+                win.document.write(html);
+                win.document.close();
+            } catch (err) {
+                win.close();
+                toast('Could not load "' + label + '" (' + err.message + '). It may be missing from the CDN.');
+            } finally {
+                btn.classList.remove('loading');
+                btn.textContent = label;
+            }
+        }
+
+        function groupFiles(list) {
+            const unique = [...new Set(list.map(f => f.trim()).filter(Boolean))];
+            const groups = Object.fromEntries(SECTIONS.map(key => [key, []]));
+
+            unique.forEach(file => groups[sectionKey(file)].push(file));
+            SECTIONS.forEach(key =>
+                groups[key].sort((a, b) =>
+                    displayName(a).localeCompare(displayName(b), undefined, { sensitivity: 'base' })
+                )
+            );
+
+            return { groups, total: unique.length };
+        }
+
+        function buildSections(groups) {
             const container = document.getElementById('sections-container');
-            allChars.forEach(char => {
-                const section = document.createElement('div');
+            const fragment = document.createDocumentFragment();
+
+            SECTIONS.forEach(key => {
+                const files = groups[key];
+                if (!files.length) return;
+
+                const section = document.createElement('section');
                 section.className = 'letter-section';
-                section.id = `section-${char}`;
-                
-                const header = document.createElement('div');
+                section.id = 'section-' + key;
+
+                const header = document.createElement('h2');
                 header.className = 'letter-header';
-                header.textContent = char;
+                header.textContent = key === '#' ? '0-9 & other' : key;
+
+                const count = document.createElement('span');
+                count.className = 'count';
+                header.appendChild(count);
                 section.appendChild(header);
 
-                const buttonsContainer = document.createElement('div');
-                buttonsContainer.className = 'buttons-container';
+                const buttons = document.createElement('div');
+                buttons.className = 'buttons-container';
 
-                if (filesByChar[char].length > 0) {
-                    filesByChar[char].forEach(file => {
-                        const btn = document.createElement('input');
-                        btn.type = 'button';
-                        btn.value = file;
-                        btn.onclick = () => {
+                files.forEach(file => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'game-btn';
+                    btn.textContent = displayName(file);
+                    btn.title = file;
+                    btn.dataset.search = (displayName(file) + ' ' + file).toLowerCase();
+                    btn.addEventListener('click', () => openGame(file, btn));
+                    buttons.appendChild(btn);
+                });
 
-                            function normalizeFileName(name) {
-                                if (name.includes('.') && name.lastIndexOf('.') > 0) return name;
-                                return name + '.html';
-                            }
-
-                            const normalized = normalizeFileName(file);
-                            const encoded = encodeURIComponent(normalized);
-
-                            fetch(`https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/${encoded}?t=${Date.now()}`)
-                                .then(response => response.text())
-                                .then(text => {
-                                    const newWin = window.open("about:blank", "_blank");
-                                    if (newWin) {
-                                        newWin.document.open();
-                                        newWin.document.write(text);
-                                        newWin.document.close();
-                                    }
-                                });
-                        };
-                        btn.style.width = '100%';
-                        btn.style.height = '100%';
-                        btn.style.fontSize = '100%';
-                        buttonsContainer.appendChild(btn);
-                    });
-                } else {
-                    section.classList.add('empty');
-                    const emptyMsg = document.createElement('div');
-                    emptyMsg.className = 'empty-message';
-                    emptyMsg.textContent = 'No files';
-                    buttonsContainer.appendChild(emptyMsg);
-                }
-
-                section.appendChild(buttonsContainer);
-                container.appendChild(section);
+                section.appendChild(buttons);
+                fragment.appendChild(section);
             });
 
-            generateSidebar(allChars, filesByChar);
+            container.appendChild(fragment);
         }
 
-        function generateSidebar(allChars, filesByChar) {
+        function buildSidebar(groups) {
             const sidebar = document.getElementById('sidebar');
-            
-            allChars.forEach(char => {
+            const fragment = document.createDocumentFragment();
+
+            SECTIONS.forEach(key => {
                 const btn = document.createElement('button');
+                btn.type = 'button';
                 btn.className = 'sidebar-btn';
-                btn.textContent = char;
-                
-                if (filesByChar[char].length === 0) {
-                    btn.classList.add('empty');
+                btn.dataset.section = key;
+                btn.textContent = key;
+
+                if (!groups[key].length) {
+                    btn.disabled = true;
                 } else {
-                    btn.onclick = () => {
-                        const section = document.getElementById(`section-${char}`);
-                        if (section) {
-                            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }
-                    };
+                    btn.title = groups[key].length + ' games';
+                    btn.addEventListener('click', () => {
+                        document.getElementById('section-' + key)
+                            .scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
                 }
-                
-                sidebar.appendChild(btn);
+
+                fragment.appendChild(btn);
             });
+
+            sidebar.appendChild(fragment);
         }
-        window.addEventListener('DOMContentLoaded', generateAllSections);
+
+        function setupSearch(total) {
+            const input = document.getElementById('search');
+            const clear = document.getElementById('clear-search');
+            const pill = document.getElementById('count-pill');
+            const noResults = document.getElementById('no-results');
+            const buttons = [...document.querySelectorAll('.game-btn')];
+            const sections = [...document.querySelectorAll('.letter-section')];
+
+            const setCount = shown =>
+                (pill.textContent = shown === total
+                    ? total.toLocaleString() + ' games'
+                    : shown.toLocaleString() + ' of ' + total.toLocaleString() + ' games');
+
+            function apply() {
+                const query = input.value.trim().toLowerCase();
+                clear.hidden = !query;
+
+                let shown = 0;
+                buttons.forEach(btn => {
+                    const match = !query || btn.dataset.search.includes(query);
+                    btn.hidden = !match;
+                    if (match) shown++;
+                });
+
+                sections.forEach(section => {
+                    const visible = section.querySelectorAll('.game-btn:not([hidden])').length;
+                    section.hidden = visible === 0;
+                    const count = section.querySelector('.count');
+                    count.textContent = visible + (visible === 1 ? ' game' : ' games');
+                });
+
+                noResults.hidden = shown > 0;
+                setCount(shown);
+            }
+
+            let debounce;
+            input.addEventListener('input', () => {
+                clearTimeout(debounce);
+                debounce = setTimeout(apply, 120);
+            });
+
+            clear.addEventListener('click', () => {
+                input.value = '';
+                apply();
+                input.focus();
+            });
+
+            document.addEventListener('keydown', event => {
+                if (event.key === '/' && document.activeElement !== input) {
+                    event.preventDefault();
+                    input.focus();
+                } else if (event.key === 'Escape' && document.activeElement === input) {
+                    input.value = '';
+                    apply();
+                }
+            });
+
+            apply();
+        }
+
+        function setupScrollSpy() {
+            const links = new Map(
+                [...document.querySelectorAll('.sidebar-btn')].map(btn => [btn.dataset.section, btn])
+            );
+
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    links.forEach(btn => btn.classList.remove('active'));
+                    const active = links.get(entry.target.id.replace('section-', ''));
+                    if (active) {
+                        active.classList.add('active');
+                        active.scrollIntoView({ block: 'nearest' });
+                    }
+                });
+            }, { rootMargin: '-80px 0px -70% 0px' });
+
+            document.querySelectorAll('.letter-section').forEach(section => observer.observe(section));
+        }
+
+        function setupBackToTop() {
+            const btn = document.getElementById('to-top');
+            btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            window.addEventListener('scroll', () => {
+                btn.classList.toggle('show', window.scrollY > 600);
+            }, { passive: true });
+        }
+
+        function init() {
+            const { groups, total } = groupFiles(files);
+            buildSidebar(groups);
+            buildSections(groups);
+            setupSearch(total);
+            setupScrollSpy();
+            setupBackToTop();
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>
